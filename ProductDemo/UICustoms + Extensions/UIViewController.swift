@@ -1,0 +1,25 @@
+//
+//  UIViewController.swift
+//  store
+//
+//  Created by Mohamed Ali on 23/07/2023.
+//
+
+import UIKit
+import SafariServices
+
+extension UIViewController {
+    func changeFontForNavigationController() {
+        navigationController?.navigationBar.titleTextAttributes = [NSAttributedString.Key.font: UIFont(name: "Blinker" , size: 22)!]
+    }
+    
+    func openArticleOperaion(articleUrl: String) {
+        if let url = URL(string: articleUrl) {
+            let config = SFSafariViewController.Configuration()
+            config.entersReaderIfAvailable = true
+
+            let vc = SFSafariViewController(url: url, configuration: config)
+            present(vc, animated: true)
+        }
+    }
+}
