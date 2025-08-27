@@ -27,6 +27,12 @@ class ProductsViewModel {
     }
     
     
+    func moveToProductDetailsScreen(index: Int) {
+        let model = productsPublisher.value[index]
+        
+        coordinator?.moveToProductDetailsScreen(product: model)
+    }
+    
     func handlePagaingLogic(arr: [ProductModel]) {
         if arr.count < limit {
             maximumCalled = true

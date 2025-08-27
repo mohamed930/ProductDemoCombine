@@ -172,6 +172,10 @@ extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataS
         }
     }
     
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        viewmodel.moveToProductDetailsScreen(index: indexPath.row)
+    }
+    
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         if verticalFlag {
             return CGSize(width: collectionView.frame.width, height: 180)

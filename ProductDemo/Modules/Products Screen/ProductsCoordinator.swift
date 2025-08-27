@@ -21,4 +21,10 @@ class ProductsCoordinator: BaseCoordinator {
         viewController.viewmodel = viewmodel
         navigationController.setViewControllers([viewController], animated: true)
     }
+    
+    func moveToProductDetailsScreen(product: ProductModel) {
+        let coordinator = ProductDetailsCoordinator(navigationController: navigationController, product: product)
+        add(coordinator: coordinator)
+        coordinator.start()
+    }
 }
