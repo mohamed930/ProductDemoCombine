@@ -15,6 +15,8 @@ class ProductsViewController: UIViewController {
     @IBOutlet weak var loadingIndecator: UIView!
     @IBOutlet weak var loadingProgress: UIActivityIndicatorView!
     @IBOutlet weak var connectionBannerView: UIView!
+    @IBOutlet weak var statusImageView: UIImageView!
+    @IBOutlet weak var statusLabel: UILabel!
 
     var viewmodel: ProductsViewModel!
     private var cancellables = Set<AnyCancellable>()
@@ -105,7 +107,9 @@ class ProductsViewController: UIViewController {
             let layout = UICollectionViewFlowLayout()
             layout.scrollDirection = .horizontal
             collectionView.collectionViewLayout = layout
-            collectionViewHieht.constant = -344
+            collectionViewHieht.constant = -364
+            statusImageView.image = UIImage(named: "vertical")
+            statusLabel.text = "Horizental view"
             collectionView.reloadData()
         }
         else {
@@ -114,6 +118,8 @@ class ProductsViewController: UIViewController {
             layout.scrollDirection = .vertical
             collectionView.collectionViewLayout = layout
             collectionViewHieht.constant = 0
+            statusImageView.image = UIImage(named: "list")
+            statusLabel.text = "Vertical view"
             collectionView.reloadData()
         }
     }
@@ -156,7 +162,7 @@ extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataS
             return CGSize(width: collectionView.frame.width, height: 180)
         }
         else {
-            return CGSize(width: 180, height: 304)
+            return CGSize(width: 180, height: 334)
         }
     }
     
@@ -171,7 +177,7 @@ extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataS
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         
-        if NetworkManagerReachability.sharedInstance.connectionBehaviour.value ?? true {
+        if NetworkManagerReachability.sharedInstance.connectionBehaviour.value ?? true && verticalFlag {
             let threshold: CGFloat = 200 // Adjust this value as needed
             let contentOffsetY = scrollView.contentOffset.y
             let contentHeight = scrollView.contentSize.height
