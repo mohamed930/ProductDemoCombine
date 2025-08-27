@@ -14,6 +14,8 @@ class ProductsViewController: UIViewController {
     @IBOutlet weak var collectionViewHieht: NSLayoutConstraint!
     @IBOutlet weak var loadingIndecator: UIView!
     @IBOutlet weak var loadingProgress: UIActivityIndicatorView!
+    @IBOutlet weak var horizentalLoadingIndecator: UIView!
+    @IBOutlet weak var horizentalLoadingProgress: UIActivityIndicatorView!
     @IBOutlet weak var connectionBannerView: UIView!
     @IBOutlet weak var statusImageView: UIImageView!
     @IBOutlet weak var statusLabel: UILabel!
@@ -88,12 +90,25 @@ class ProductsViewController: UIViewController {
             guard let self else { return }
             
             if isloading {
-                loadingIndecator.isHidden = false
-                loadingProgress.startAnimating()
+                if verticalFlag {
+                    loadingIndecator.isHidden = false
+                    loadingProgress.startAnimating()
+                }
+                else {
+                    horizentalLoadingIndecator.isHidden = false
+                    horizentalLoadingProgress.startAnimating()
+                }
             }
             else {
-                loadingIndecator.isHidden = true
-                loadingProgress.stopAnimating()
+                if verticalFlag {
+                    loadingIndecator.isHidden = true
+                    loadingProgress.stopAnimating()
+                }
+                else {
+                    horizentalLoadingIndecator.isHidden = true
+                    horizentalLoadingProgress.stopAnimating()
+                }
+                
             }
             
         }).store(in: &cancellables)
@@ -184,6 +199,17 @@ extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataS
             let distanceFromBottom = contentHeight - contentOffsetY - scrollView.bounds.height
                 
             if distanceFromBottom < threshold && !viewmodel.pagaignLoadingBehaviour.value {
+                viewmodel.fetchData()
+            }
+        }
+        else if NetworkManagerReachability.sharedInstance.connectionBehaviour.value ?? true && !verticalFlag {
+            // 🔹 Horizontal pagination
+            let threshold: CGFloat = 200
+            let contentOffsetX = scrollView.contentOffset.x
+            let contentWidth = scrollView.contentSize.width
+            let distanceFromRight = contentWidth - contentOffsetX - scrollView.bounds.width
+            
+            if distanceFromRight < threshold && !viewmodel.pagaignLoadingBehaviour.value {
                 viewmodel.fetchData()
             }
         }
