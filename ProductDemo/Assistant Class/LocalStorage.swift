@@ -26,8 +26,7 @@ protocol LocalStorageProtocol {
 }
 
 enum LocalStorageKeys: String, LocalStorageKeysProtocol {
-    case firstTime
-    case AppleLanguages
+    case products
 }
 
 

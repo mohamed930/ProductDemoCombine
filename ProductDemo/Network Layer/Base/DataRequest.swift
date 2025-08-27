@@ -38,7 +38,6 @@ extension DataRequest {
                         completionHandler(.failure(error as! M))
                     }
                 } catch {
-                    // Error decoding error model, handle as needed
                     completionHandler(.failure(error as! M))
                 }
             }

@@ -12,11 +12,11 @@ extension UIImageView {
     
     // MARK: - TODO: - HERE: - Add the values.
     var placeholderImage: String {
-        return ""
+        return "placeHolder"
     }
     
     var errorInConnection: String {
-        return ""
+        return "placeHolder"
     }
     
     func loadImageFromServer(_ url: String, placeHolderName: String = "") {

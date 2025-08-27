@@ -6,13 +6,180 @@
 //
 
 import UIKit
+import Combine
 
 class ProductsViewController: UIViewController {
+    
+    @IBOutlet weak var collectionView: UICollectionView!
+    @IBOutlet weak var collectionViewHieht: NSLayoutConstraint!
+    @IBOutlet weak var loadingIndecator: UIView!
+    @IBOutlet weak var loadingProgress: UIActivityIndicatorView!
+    @IBOutlet weak var connectionBannerView: UIView!
 
     var viewmodel: ProductsViewModel!
+    private var cancellables = Set<AnyCancellable>()
+    var verticalFlag: Bool = true
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        configureUI()
+        registerCollection()
+        subscribeToDataPublisher()
+        subscribeToPagingLoadingPublisher()
+        subscribeToInterConnectionRestore()
+//        fetchData()
+    }
+    
+    func configureUI() {
+        connectionBannerView.addGeusterToView().sink(receiveValue: { [weak self] tap in
+            guard let self else { return }
+            
+            if tap == .recognized {
+                UIView.animate(withDuration: 1.0) { [weak self] in
+                    guard let self else { return }
+                    
+                    connectionBannerView.isHidden = true
+                }
+            }
+            
+        }).store(in: &cancellables)
+    }
+    
+    func registerCollection() {
+        collectionView.registerNib(cell: ProductsVerticalCell.self)
+        collectionView.registerNib(cell: ProductsHorizentalCell.self)
+    }
+    
+    func subscribeToDataPublisher() {
+        viewmodel.productsObservable.sink(receiveValue: { [weak self] data in
+            
+            self?.viewmodel.handlePagaingLogic(arr: data)
+            self?.collectionView.reloadData()
+        }).store(in: &cancellables)
+    }
+    
+    func subscribeToInterConnectionRestore() {
+        NetworkManagerReachability.sharedInstance.connectionBehaviour.sink(receiveValue: { [weak self] isConnected in
+            guard let self = self else { return }
+            
+            guard let isConnected = isConnected else { return }
+            
+            if isConnected == true {
+                // Connection is available
+                print("Connected to the internet")
+                connectionBannerView.isHidden = true
+                fetchData()
+
+            } else {
+                // No connection
+                print("No internet connection")
+                connectionBannerView.isHidden = false
+                fetchProductsFromLocalStorage()
+//                dismissLoading()
+            }
+        }).store(in: &cancellables)
+    }
+    
+    func subscribeToPagingLoadingPublisher() {
+        viewmodel.pagaignLoadingBehaviour.sink(receiveValue: { [weak self] isloading in
+            guard let self else { return }
+            
+            if isloading {
+                loadingIndecator.isHidden = false
+                loadingProgress.startAnimating()
+            }
+            else {
+                loadingIndecator.isHidden = true
+                loadingProgress.stopAnimating()
+            }
+            
+        }).store(in: &cancellables)
+    }
+    
+    
+    @IBAction func verticalButtonAction(_ sender: UIButton) {
+        if verticalFlag == true {
+            // horizental.
+            verticalFlag = false
+            let layout = UICollectionViewFlowLayout()
+            layout.scrollDirection = .horizontal
+            collectionView.collectionViewLayout = layout
+            collectionViewHieht.constant = -344
+            collectionView.reloadData()
+        }
+        else {
+            verticalFlag = true
+            let layout = UICollectionViewFlowLayout()
+            layout.scrollDirection = .vertical
+            collectionView.collectionViewLayout = layout
+            collectionViewHieht.constant = 0
+            collectionView.reloadData()
+        }
+    }
+    
+    func fetchData() {
+        viewmodel.fetchData()
+    }
+    
+    func fetchProductsFromLocalStorage() {
+        viewmodel.fetchLocalStorageOffline()
+    }
+}
+
+extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        return viewmodel.data.count
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        
+        if verticalFlag {
+            let cell: ProductsVerticalCell = collectionView.dequeue(for: indexPath)
+            
+            cell.configureData(viewmodel.data[indexPath.row])
+            
+            return cell
+        }
+        else {
+            let cell: ProductsHorizentalCell = collectionView.dequeue(for: indexPath)
+            
+            cell.configureData(viewmodel.data[indexPath.row])
+            
+            return cell
+        }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+        if verticalFlag {
+            return CGSize(width: collectionView.frame.width, height: 180)
+        }
+        else {
+            return CGSize(width: 180, height: 304)
+        }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat {
+        if !verticalFlag {
+            return 16.0
+        }
+        else {
+            return 0.0
+        }
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        
+        if NetworkManagerReachability.sharedInstance.connectionBehaviour.value ?? true {
+            let threshold: CGFloat = 200 // Adjust this value as needed
+            let contentOffsetY = scrollView.contentOffset.y
+            let contentHeight = scrollView.contentSize.height
+            let distanceFromBottom = contentHeight - contentOffsetY - scrollView.bounds.height
+                
+            if distanceFromBottom < threshold && !viewmodel.pagaignLoadingBehaviour.value {
+                viewmodel.fetchData()
+            }
+        }
     }
 }
