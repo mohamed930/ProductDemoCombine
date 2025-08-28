@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SkeletonView
 
 class ProductsVerticalCell: UICollectionViewCell {
     
@@ -20,7 +21,16 @@ class ProductsVerticalCell: UICollectionViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
        
+        isSkeletonable = true
+        contentView.isSkeletonable = true
         
+        productImageView.isSkeletonable = true
+        productImageView.isSkeletonable = true
+        productNameLabel.isSkeletonable = true
+        productCategoryLable.isSkeletonable = true
+        productPriceLabel.isSkeletonable = true
+        rateNumberLabel.isSkeletonable = true
+        countOfRateLabel.isSkeletonable = true
     }
     
     func configureData(_ model: ProductModel) {

@@ -2,6 +2,7 @@
 # platform :ios, '9.0'
 
 target 'ProductDemo' do
+  project 'ProductDemo'
   # Comment the next line if you don't want to use dynamic frameworks
   use_frameworks!
 
@@ -12,6 +13,8 @@ target 'ProductDemo' do
   
   pod 'ReachabilitySwift'
   pod 'SimplePing'
+  
+  pod 'SkeletonView'
   
   post_install do |installer|
       installer.generated_projects.each do |project|

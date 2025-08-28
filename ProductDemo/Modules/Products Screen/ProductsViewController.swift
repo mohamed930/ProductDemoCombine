@@ -7,6 +7,7 @@
 
 import UIKit
 import Combine
+import SkeletonView
 
 class ProductsViewController: UIViewController {
     
@@ -29,6 +30,7 @@ class ProductsViewController: UIViewController {
         
         configureUI()
         registerCollection()
+        subscribeToIsLoadingPublisher()
         subscribeToDataPublisher()
         subscribeToPagingLoadingPublisher()
         subscribeToInterConnectionRestore()
@@ -53,6 +55,24 @@ class ProductsViewController: UIViewController {
     func registerCollection() {
         collectionView.registerNib(cell: ProductsVerticalCell.self)
         collectionView.registerNib(cell: ProductsHorizentalCell.self)
+        
+        collectionView.isSkeletonable = true
+        
+    }
+    
+    func subscribeToIsLoadingPublisher() {
+        viewmodel.isloadingPublisher.sink(receiveValue: { [weak self] isloading in
+            guard let self = self else { return }
+            
+            if isloading {
+                collectionView.showAnimatedGradientSkeleton()
+                collectionView.reloadData()
+            }
+            else {
+                self.collectionView.hideSkeleton()
+            }
+            
+        }).store(in: &cancellables)
     }
     
     func subscribeToDataPublisher() {
@@ -216,6 +236,21 @@ extension ProductsViewController: UICollectionViewDelegate,UICollectionViewDataS
             if distanceFromRight < threshold && !viewmodel.pagaignLoadingBehaviour.value {
                 viewmodel.fetchData()
             }
+        }
+    }
+}
+
+extension ProductsViewController: SkeletonCollectionViewDataSource {
+    
+    func collectionSkeletonView(_ skeletonView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        return 7 // number of skeleton cells you want to display while loading
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UICollectionView, cellIdentifierForItemAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        if verticalFlag {
+            return String(describing: ProductsVerticalCell.self)
+        } else {
+            return String(describing: ProductsHorizentalCell.self)
         }
     }
 }
